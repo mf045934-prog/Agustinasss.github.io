@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Death Island Semireal - Comparaciones de Peso</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dino-green: #00ff9d;
+            --dino-red: #ff004d;
+            --blood-red: #9c0f2e;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.95) !important;
+            border-bottom: 4px solid var(--dino-green);
+        }
+
+        .blood-title {
+            font-family: 'Press Start 2P', sans-serif;
+            font-size: 1.75rem;
+            color: var(--blood-red) !important;
+            text-shadow: 
+                0 0 6px #4a0a1a,
+                2px 2px 0 #6b0f24,
+                -2px -2px 0 #6b0f24,
+                3px 3px 4px rgba(0, 0, 0, 0.8);
+            letter-spacing: 3px;
+            position: relative;
+            display: inline-block;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .blood-title::before {
+            content: "DEATH ISLAND SEMIREAL";
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            color: #5c0a1f;
+            opacity: 0.6;
+            z-index: -1;
+            filter: blur(1.5px);
+        }
+
+        .section-header {
+            font-family: 'Press Start 2P', sans-serif;
+            font-size: 2.1rem;
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .herb-header { 
+            background: linear-gradient(90deg, #00ff9d, #00cc7a); 
+            color: #000; 
+        }
+        
+        .carn-header { 
+            background: linear-gradient(90deg, #ff004d, #cc0033); 
+            color: #fff; 
+        }
+
+        .dino-card {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .dino-card:hover {
+            transform: translateY(-10px) scale(1.04);
+            box-shadow: 0 20px 40px rgba(0, 255, 157, 0.4);
+            border-color: var(--dino-green);
+        }
+
+        .filter-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid var(--dino-green);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .search-input {
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid var(--dino-green);
+            color: white;
+            font-size: 1.1rem;
+            padding: 15px 20px;
+            border-radius: 50px;
+        }
+
+        .rank-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .peso {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: var(--dino-green);
+        }
+
+        .dano {
+            color: var(--dino-red) !important;
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border: 5px solid var(--dino-green);
+            box-shadow: 0 25px 50px rgba(0, 255, 157, 0.4);
+            border-radius: 24px;
+        }
+
+        .modal-header {
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 5px solid var(--dino-green);
+        }
+
+        #selectedCard {
+            box-shadow: 0 20px 40px rgba(0, 255, 157, 0.3);
+            background: rgba(255,255,255,0.06);
+        }
+
+        .battle-arrow {
+            font-size: 4.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .wins-grid {
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .mini-card {
+            background: rgba(255,255,255,0.07);
+            border: 2px solid rgba(255,255,255,0.12);
+            transition: all 0.3s ease;
+            border-radius: 14px;
+        }
+
+        .vs-container {
+            background: rgba(0, 0, 0, 0.6);
+            border: 3px solid #ffd700;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .vs-title {
+            font-family: 'Press Start 2P', sans-serif;
+            color: #ffd700;
+            text-shadow: 0 0 15px #ffd700;
+            letter-spacing: 2px;
+        }
+
+        .stage-vs {
+            background: linear-gradient(145deg, #16213e, #0f1629);
+            border: 2px solid #333;
+            border-radius: 16px;
+            padding: 18px;
+            transition: all 0.4s ease;
+            height: 100%;
+            position: relative;
+        }
+
+        .stage-vs:hover {
+            transform: translateY(-5px);
+            border-color: var(--dino-green);
+            box-shadow: 0 15px 30px rgba(0, 255, 157, 0.25);
+        }
+
+        .stage-name {
+            font-family: 'Press Start 2P', sans-serif;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .vs-fight {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .dino-side {
+            flex: 1;
+            text-align: center;
+        }
+
+        .vs-center {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700;
+            min-width: 60px;
+        }
+
+        .winner {
+            border-color: #00ff9d !important;
+            box-shadow: 0 0 25px rgba(0, 255, 157, 0.6);
+        }
+
+        .win-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: #00ff9d;
+            color: #000;
+            font-weight: bold;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            box-shadow: 0 0 15px #00ff9d;
+        }
+
+        .creator-info {
+            font-size: 0.95rem;
+            color: #a0a0a0;
+        }
+        .creator-info a {
+            color: var(--dino-green);
+            text-decoration: none;
+        }
+        .creator-info a:hover {
+            color: #00ff9d;
+            text-decoration: underline;
+        }
+
+        /* ==================== BARRA DE PROGRESO VS - OPTIMIZADA ==================== */
+        .progress-comparison {
+            margin-top: 22px;
+            padding: 0 8px;
+        }
+
+        .progress-comparison .progress {
+            height: 28px;
+            background: rgba(255,255,255,0.08);
+            border: 3px solid rgba(0, 255, 157, 0.25);
+            border-radius: 9999px;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 12px rgba(0, 255, 157, 0.15),
+                inset 0 2px 4px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .progress-comparison .progress-bar {
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            transition: width 1.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        /* Gradientes temáticos Death Island */
+        .progress-comparison .progress-bar.bg-success {
+            background: linear-gradient(90deg, #00ff9d, #00cc7a);
+        }
+        .progress-comparison .progress-bar.bg-danger {
+            background: linear-gradient(90deg, #ff004d, #cc0033);
+        }
+
+        /* Glow extra solo en el ganador (más épico) */
+        .stage-vs.winner .progress-bar.bg-success {
+            box-shadow: 
+                0 0 14px #00ff9d,
+                inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+
+        .progress-comparison .difference {
+            font-size: 0.92rem;
+            margin-top: 10px;
+            font-weight: 600;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .progress-comparison .progress {
+                height: 24px;
+            }
+            .progress-comparison .progress-bar {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Pequeño efecto de brillo al cargar */
+        @keyframes barGlow {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.15); }
+            100% { filter: brightness(1); }
+        }
+        .stage-vs .progress-bar {
+            animation: barGlow 2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" style="pointer-events: none; cursor: default;">
+                <i class="fas fa-dinosaur fa-2x me-3" style="color: var(--dino-green);"></i>
+                <span class="blood-title">DEATH ISLAND SEMIREAL</span>
+            </a>
+            <span class="navbar-text creator-info text-light fw-bold text-end">
+                Servidor creado por <strong>RoloRaptor</strong><br>
+                <a href="https://www.youtube.com/@roloraptor" target="_blank"><i class="fab fa-youtube"></i> YouTube</a> | 
+                <a href="https://discord.gg/wBqd7QSj" target="_blank"><i class="fab fa-discord"></i> Discord</a>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+
+        <div class="text-center mb-5">
+            <h1 class="header-title display-4 mb-3">COMPARACIONES DE PESO</h1>
+            <p class="lead fs-4">
+                Haz clic en cualquier dinosaurio para ver a cuántos y a cuáles les gana<br>
+                <span class="text-warning">Regla:</span> Gana contra todos los que pesan <strong>menos</strong> que él.
+            </p>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filter-panel mb-5">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-3">
+                    <label class="form-label text-light"><i class="fas fa-search"></i> Buscar dinosaurio</label>
+                    <input type="text" id="searchInput" class="form-control search-input" placeholder="🔍 Nombre del dinosaurio...">
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label text-light"><i class="fas fa-sort"></i> Ordenar por</label>
+                    <select id="sortSelect" class="form-select bg-dark text-white border-success">
+                        <option value="weight-desc">Peso (Mayor a menor)</option>
+                        <option value="name-asc">Nombre (A-Z)</option>
+                        <option value="damage-desc">Daño (Mayor a menor)</option>
+                        <option value="rank-asc">Rank</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label text-light">
+                        <i class="fas fa-weight-hanging"></i> Peso mínimo: 
+                        <span id="minWeightValue" class="fw-bold text-success">0 kg</span>
+                    </label>
+                    <input type="range" class="form-range" id="minWeightSlider" min="0" max="80000" step="100" value="0">
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>0 kg</span>
+                        <span>80.000 kg</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label text-light"><i class="fas fa-filter"></i> Tipo</label>
+                    <select id="typeFilter" class="form-select bg-dark text-white border-success">
+                        <option value="all">Todos</option>
+                        <option value="herb">Herbívoros</option>
+                        <option value="carn">Carnívoros</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <label class="form-label text-light">
+                        <i class="fas fa-egg"></i> Etapa
+                    </label>
+                    <select id="ageFilter" class="form-select bg-dark text-white border-success">
+                        <option value="adult" selected>Adultos</option>
+                        <option value="sub">Sub-Adultos</option>
+                        <option value="adolescent">Adolescentes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button onclick="resetFilters()" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-undo"></i> Restablecer Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- Herbívoros -->
+        <section id="herbivoros" class="mb-5">
+            <h2 id="herb-header" class="section-header herb-header"><i class="fas fa-leaf me-3"></i> HERBÍVOROS</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="herb-list"></div>
+        </section>
+
+        <!-- Carnívoros -->
+        <section id="carnivoros">
+            <h2 id="carn-header" class="section-header carn-header"><i class="fas fa-skull me-3"></i> CARNÍVOROS</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="carn-list"></div>
+        </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="battleModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h4 class="modal-title fw-bold">
+                        <span id="selectedDino" class="header-title"></span> 
+                        <small class="text-light fs-5">(Gana por peso)</small>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 p-lg-5">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4 text-center">
+                            <div id="selectedCard" class="dino-card p-5 rounded"></div>
+                        </div>
+
+                        <div class="col-lg-1 d-flex align-items-center justify-content-center fs-1 text-success">
+                            <div class="battle-arrow">→</div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <h5 class="text-success mb-3">
+                                <i class="fas fa-trophy me-2"></i> 
+                                Le gana a <span id="winCount" class="fw-bold text-white"></span> dinosaurios:
+                            </h5>
+                            <div id="winsList" class="wins-grid row row-cols-2 row-cols-md-3 g-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- VS Mejorado -->
+                    <div class="vs-container">
+                        <h4 class="vs-title text-center mb-4">
+                            <i class="fas fa-bolt"></i> COMPARACIÓN MULTI-ETAPA
+                        </h4>
+                        
+                        <div class="row g-3" id="vsResults">
+                            <!-- Se llena con JS -->
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-lg-8">
+                                <select id="opponentSelect" class="form-select bg-dark text-white border-warning fs-5 py-3">
+                                </select>
+                            </div>
+                            <div class="col-lg-4">
+                                <button onclick="performVS()" class="btn btn-warning w-100 h-100 fw-bold fs-5">
+                                    <i class="fas fa-fist-raised me-2"></i> ¡LUCHAR!
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <small class="text-muted">Gana quien tenga mayor peso en cada etapa</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== DATOS COMPLETOS ====================
+        const adultDinos = [ /* ... (mismos datos de antes, sin cambios) ... */ 
+            {rank:1, name:"Argentinosaurus", weight:80000, damage:120, type:"herb"},
+            {rank:2, name:"Apatosaurus", weight:18000, damage:300, type:"herb"},
+            {rank:3, name:"Eotriceratops", weight:9500, damage:800, type:"herb"},
+            {rank:4, name:"Edmontosaurus", weight:9500, damage:500, type:"herb"},
+            {rank:5, name:"Agathaumas", weight:7500, damage:750, type:"herb"},
+            {rank:6, name:"Deinocheirus", weight:6000, damage:750, type:"herb"},
+            {rank:7, name:"Stegosaurus", weight:5999, damage:1500, type:"herb"},
+            {rank:8, name:"Anodontosaurus", weight:5500, damage:1000, type:"herb"},
+            {rank:9, name:"Parasaurolophus", weight:5000, damage:300, type:"herb"},
+            {rank:10, name:"Barsboldia", weight:5000, damage:320, type:"herb"},
+            {rank:11, name:"Amargasaurus", weight:4500, damage:300, type:"herb"},
+            {rank:12, name:"Iguanodon", weight:4500, damage:175, type:"herb"},
+            {rank:13, name:"Lurdusaurus", weight:4000, damage:170, type:"herb"},
+            {rank:14, name:"Miragaia", weight:3500, damage:180, type:"herb"},
+            {rank:15, name:"Pentaceratops", weight:3500, damage:200, type:"herb"},
+            {rank:16, name:"Albertaceratops", weight:3500, damage:200, type:"herb"},
+            {rank:17, name:"Lambeosaurus", weight:2700, damage:100, type:"herb"},
+            {rank:18, name:"Styracosaurus", weight:2100, damage:100, type:"herb"},
+            {rank:19, name:"Peloroplites", weight:2000, damage:160, type:"herb"},
+            {rank:20, name:"Kentrosaurus", weight:1999, damage:160, type:"herb"},
+            {rank:21, name:"Tenontosaurus", weight:1600, damage:35, type:"herb"},
+            {rank:22, name:"Pachycephalosaurus", weight:650, damage:250, type:"herb"},
+
+            {rank:1, name:"Rex", weight:9300, damage:700, type:"carn"},
+            {rank:2, name:"Tylosaurus", weight:9000, damage:550, type:"carn"},
+            {rank:3, name:"Giganotosaurus", weight:8200, damage:640, type:"carn"},
+            {rank:4, name:"Spinosaurus", weight:7500, damage:550, type:"carn"},
+            {rank:5, name:"Deinosuchus", weight:8000, damage:650, type:"carn"},
+            {rank:6, name:"Carcharodontosaurus", weight:7000, damage:770, type:"carn"},
+            {rank:7, name:"Tirannotitan", weight:7000, damage:700, type:"carn"},
+            {rank:8, name:"Acrocanthosaurus", weight:6000, damage:700, type:"carn"},
+            {rank:9, name:"Zhuchengtyrannus", weight:5500, damage:430, type:"carn"},
+            {rank:10, name:"Suchomimus", weight:4500, damage:150, type:"carn"},
+            {rank:11, name:"Daspleto", weight:3700, damage:200, type:"carn"},
+            {rank:12, name:"Sarcosuchus", weight:3500, damage:270, type:"carn"},
+            {rank:13, name:"Maip", weight:3000, damage:120, type:"carn"},
+            {rank:14, name:"Allosaurus", weight:2500, damage:230, type:"carn"},
+            {rank:15, name:"Ichthyovenator", weight:2500, damage:200, type:"carn"},
+            {rank:16, name:"Yutyrannus", weight:2300, damage:160, type:"carn"},
+            {rank:17, name:"Hatzegopteryx", weight:2000, damage:100, type:"carn"},
+            {rank:18, name:"Nanuqsaurus", weight:1900, damage:160, type:"carn"},
+            {rank:19, name:"Carnotaurus", weight:1800, damage:172, type:"carn"},
+            {rank:20, name:"Quetzalcoatlus", weight:1850, damage:120, type:"carn"},
+            {rank:21, name:"Ceratosaurus", weight:1450, damage:150, type:"carn"},
+            {rank:22, name:"Dilophosaurus", weight:1150, damage:120, type:"carn"},
+            {rank:23, name:"Achillobator", weight:900, damage:170, type:"carn"},
+            {rank:24, name:"Utahraptor", weight:950, damage:170, type:"carn"},
+            {rank:25, name:"Concavenator", weight:950, damage:170, type:"carn"},
+            {rank:26, name:"Tropeognathus", weight:800, damage:80, type:"carn"},
+            {rank:27, name:"Thalassodromeus", weight:500, damage:80, type:"carn"},
+            {rank:28, name:"Latenivenatrix", weight:190, damage:50, type:"carn"},
+            {rank:29, name:"Deinonychus", weight:170, damage:50, type:"carn"},
+            {rank:30, name:"Rhamphorhynchus", weight:7, damage:0, type:"carn"}
+        ];
+
+        const subAdultDinos = [ /* ... (mismos datos de antes) ... */ 
+            {rank:1, name:"Argentinosaurus", weight:40000, damage:120, type:"herb"},
+            {rank:2, name:"Apatosaurus", weight:10000, damage:300, type:"herb"},
+            {rank:3, name:"Eotriceratops", weight:5500, damage:800, type:"herb"},
+            {rank:4, name:"Edmontosaurus", weight:5500, damage:500, type:"herb"},
+            {rank:5, name:"Agathaumas", weight:4800, damage:750, type:"herb"},
+            {rank:6, name:"Stegosaurus", weight:4000, damage:1500, type:"herb"},
+            {rank:7, name:"Deinocheirus", weight:3800, damage:750, type:"herb"},
+            {rank:8, name:"Anodontosaurus", weight:3200, damage:1000, type:"herb"},
+            {rank:9, name:"Parasaurolophus", weight:3000, damage:300, type:"herb"},
+            {rank:10, name:"Barsboldia", weight:3000, damage:320, type:"herb"},
+            {rank:11, name:"Amargasaurus", weight:2800, damage:300, type:"herb"},
+            {rank:12, name:"Iguanodon", weight:2800, damage:175, type:"herb"},
+            {rank:13, name:"Lurdusaurus", weight:2550, damage:170, type:"herb"},
+            {rank:14, name:"Miragaia", weight:2350, damage:180, type:"herb"},
+            {rank:15, name:"Pentaceratops", weight:2350, damage:200, type:"herb"},
+            {rank:16, name:"Albertaceratops", weight:2350, damage:200, type:"herb"},
+            {rank:17, name:"Lambeosaurus", weight:1850, damage:100, type:"herb"},
+            {rank:18, name:"Peloroplites", weight:1800, damage:160, type:"herb"},
+            {rank:19, name:"Kentrosaurus", weight:1800, damage:160, type:"herb"},
+            {rank:20, name:"Styracosaurus", weight:1700, damage:100, type:"herb"},
+            {rank:21, name:"Tenontosaurus", weight:1300, damage:35, type:"herb"},
+            {rank:22, name:"Pachycephalosaurus", weight:350, damage:250, type:"herb"},
+
+            {rank:1, name:"Tylosaurus", weight:6000, damage:550, type:"carn"},
+            {rank:2, name:"Rex", weight:5400, damage:700, type:"carn"},
+            {rank:3, name:"Giganotosaurus", weight:5200, damage:640, type:"carn"},
+            {rank:4, name:"Deinosuchus", weight:5000, damage:650, type:"carn"},
+            {rank:5, name:"Spinosaurus", weight:4800, damage:550, type:"carn"},
+            {rank:6, name:"Carcharodontosaurus", weight:4200, damage:770, type:"carn"},
+            {rank:7, name:"Tirannotitan", weight:4200, damage:700, type:"carn"},
+            {rank:8, name:"Acrocanthosaurus", weight:4000, damage:700, type:"carn"},
+            {rank:9, name:"Zhuchengtyrannus", weight:3200, damage:430, type:"carn"},
+            {rank:10, name:"Suchomimus", weight:2800, damage:150, type:"carn"},
+            {rank:11, name:"Daspleto", weight:2400, damage:200, type:"carn"},
+            {rank:12, name:"Sarcosuchus", weight:2350, damage:270, type:"carn"},
+            {rank:13, name:"Maip", weight:2150, damage:120, type:"carn"},
+            {rank:14, name:"Allosaurus", weight:2000, damage:230, type:"carn"},
+            {rank:15, name:"Ichthyovenator", weight:2000, damage:200, type:"carn"},
+            {rank:16, name:"Yutyrannus", weight:1900, damage:160, type:"carn"},
+            {rank:17, name:"Hatzegopteryx", weight:1800, damage:100, type:"carn"},
+            {rank:18, name:"Nanuqsaurus", weight:1500, damage:160, type:"carn"},
+            {rank:19, name:"Carnotaurus", weight:1400, damage:172, type:"carn"},
+            {rank:20, name:"Quetzalcoatlus", weight:1400, damage:120, type:"carn"},
+            {rank:21, name:"Ceratosaurus", weight:1100, damage:150, type:"carn"},
+            {rank:22, name:"Dilophosaurus", weight:640, damage:120, type:"carn"},
+            {rank:23, name:"Tropeognathus", weight:600, damage:80, type:"carn"},
+            {rank:24, name:"Utahraptor", weight:570, damage:170, type:"carn"},
+            {rank:25, name:"Concavenator", weight:570, damage:170, type:"carn"},
+            {rank:26, name:"Achillobator", weight:550, damage:170, type:"carn"},
+            {rank:27, name:"Latenivenatrix", weight:120, damage:50, type:"carn"},
+            {rank:28, name:"Deinonychus", weight:100, damage:50, type:"carn"},
+            {rank:29, name:"Thalassodromeus", weight:350, damage:80, type:"carn"},
+            {rank:30, name:"Rhamphorhynchus", weight:5, damage:0, type:"carn"}
+        ];
+
+        const adolescentDinos = [ /* ... (mismos datos de antes) ... */ 
+            {rank:1, name:"Argentinosaurus", weight:15000, damage:120, type:"herb"},
+            {rank:2, name:"Eotriceratops", weight:2200, damage:800, type:"herb"},
+            {rank:3, name:"Edmontosaurus", weight:2200, damage:500, type:"herb"},
+            {rank:4, name:"Apatosaurus", weight:2000, damage:300, type:"herb"},
+            {rank:5, name:"Agathaumas", weight:1900, damage:750, type:"herb"},
+            {rank:6, name:"Anodontosaurus", weight:1550, damage:1000, type:"herb"},
+            {rank:7, name:"Parasaurolophus", weight:1400, damage:300, type:"herb"},
+            {rank:8, name:"Barsboldia", weight:1400, damage:320, type:"herb"},
+            {rank:9, name:"Amargasaurus", weight:1250, damage:300, type:"herb"},
+            {rank:10, name:"Iguanodon", weight:1250, damage:175, type:"herb"},
+            {rank:11, name:"Lurdusaurus", weight:1100, damage:170, type:"herb"},
+            {rank:12, name:"Miragaia", weight:1100, damage:180, type:"herb"},
+            {rank:13, name:"Pentaceratops", weight:1100, damage:200, type:"herb"},
+            {rank:14, name:"Albertaceratops", weight:1100, damage:200, type:"herb"},
+            {rank:15, name:"Styracosaurus", weight:1000, damage:100, type:"herb"},
+            {rank:16, name:"Peloroplites", weight:1050, damage:160, type:"herb"},
+            {rank:17, name:"Kentrosaurus", weight:1050, damage:160, type:"herb"},
+            {rank:18, name:"Lambeosaurus", weight:800, damage:100, type:"herb"},
+            {rank:19, name:"Stegosaurus", weight:800, damage:1500, type:"herb"},
+            {rank:20, name:"Deinocheirus", weight:900, damage:750, type:"herb"},
+            {rank:21, name:"Tenontosaurus", weight:700, damage:35, type:"herb"},
+            {rank:22, name:"Pachycephalosaurus", weight:110, damage:250, type:"herb"},
+
+            {rank:1, name:"Tylosaurus", weight:2500, damage:550, type:"carn"},
+            {rank:2, name:"Deinosuchus", weight:2100, damage:650, type:"carn"},
+            {rank:3, name:"Rex", weight:2000, damage:700, type:"carn"},
+            {rank:4, name:"Giganotosaurus", weight:2200, damage:640, type:"carn"},
+            {rank:5, name:"Spinosaurus", weight:1900, damage:550, type:"carn"},
+            {rank:6, name:"Zhuchengtyrannus", weight:1550, damage:430, type:"carn"},
+            {rank:7, name:"Allosaurus", weight:1200, damage:230, type:"carn"},
+            {rank:8, name:"Ichthyovenator", weight:1200, damage:200, type:"carn"},
+            {rank:9, name:"Yutyrannus", weight:1150, damage:160, type:"carn"},
+            {rank:10, name:"Sarcosuchus", weight:1100, damage:270, type:"carn"},
+            {rank:11, name:"Hatzegopteryx", weight:1050, damage:100, type:"carn"},
+            {rank:12, name:"Daspleto", weight:1000, damage:200, type:"carn"},
+            {rank:13, name:"Maip", weight:1000, damage:120, type:"carn"},
+            {rank:14, name:"Suchomimus", weight:1250, damage:150, type:"carn"},
+            {rank:15, name:"Nanuqsaurus", weight:900, damage:160, type:"carn"},
+            {rank:16, name:"Carcharodontosaurus", weight:800, damage:770, type:"carn"},
+            {rank:17, name:"Tirannotitan", weight:800, damage:700, type:"carn"},
+            {rank:18, name:"Acrocanthosaurus", weight:800, damage:700, type:"carn"},
+            {rank:19, name:"Carnotaurus", weight:800, damage:172, type:"carn"},
+            {rank:20, name:"Quetzalcoatlus", weight:800, damage:120, type:"carn"},
+            {rank:21, name:"Ceratosaurus", weight:650, damage:150, type:"carn"},
+            {rank:22, name:"Dilophosaurus", weight:400, damage:120, type:"carn"},
+            {rank:23, name:"Utahraptor", weight:360, damage:170, type:"carn"},
+            {rank:24, name:"Concavenator", weight:360, damage:170, type:"carn"},
+            {rank:25, name:"Achillobator", weight:340, damage:170, type:"carn"},
+            {rank:26, name:"Tropeognathus", weight:300, damage:80, type:"carn"},
+            {rank:27, name:"Thalassodromeus", weight:200, damage:80, type:"carn"},
+            {rank:28, name:"Latenivenatrix", weight:60, damage:50, type:"carn"},
+            {rank:29, name:"Deinonychus", weight:50, damage:50, type:"carn"},
+            {rank:30, name:"Rhamphorhynchus", weight:3, damage:0, type:"carn"}
+        ];
+
+        const dinoDataByStage = {
+            adult: adultDinos,
+            sub: subAdultDinos,
+            adolescent: adolescentDinos
+        };
+
+        const stageLabels = {
+            adult: "ADULTO",
+            sub: "SUB-ADULTO",
+            adolescent: "ADOLESCENTE"
+        };
+
+        const allUniqueDinos = [...new Set(adultDinos.map(d => d.name))].sort((a, b) => a.localeCompare(b));
+
+        // ==================== ESTADO ====================
+        let currentFilter = '';
+        let currentSort = 'weight-desc';
+        let minWeight = 0;
+        let typeFilter = 'all';
+        let currentAge = 'adult';
+        let selectedAttacker = null;
+
+        // ==================== FUNCIONES (sin cambios) ====================
+        const getCurrentDinos = () => dinoDataByStage[currentAge];
+
+        const getDinoByNameAndStage = (name, stage) => dinoDataByStage[stage].find(d => d.name === name) || null;
+
+        const getVictories = (attacker) => {
+            const currentDinos = getCurrentDinos();
+            return currentDinos
+                .filter(d => d.weight < attacker.weight)
+                .sort((a, b) => b.weight - a.weight);
+        };
+
+        function updateSectionHeaders() {
+            let suffix = currentAge === 'sub' ? ' SUB-ADULTOS' : 
+                        currentAge === 'adolescent' ? ' ADOLESCENTES' : '';
+            document.getElementById('herb-header').innerHTML = `<i class="fas fa-leaf me-3"></i> HERBÍVOROS${suffix}`;
+            document.getElementById('carn-header').innerHTML = `<i class="fas fa-skull me-3"></i> CARNÍVOROS${suffix}`;
+        }
+
+        function renderDinos(containerId, dinos) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (dinos.length === 0) {
+                container.innerHTML = `<div class="col-12 no-results"><i class="fas fa-dinosaur fa-3x mb-3 opacity-50"></i><br>No se encontraron dinosaurios con estos filtros</div>`;
+                return;
+            }
+
+            dinos.forEach(dino => {
+                const isHerb = dino.type === "herb";
+                const cardHTML = `
+                    <div class="col">
+                        <div class="dino-card p-4 rounded text-center" onclick="showBattle('${dino.name}')">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="rank-badge">${dino.rank}</div>
+                                <span class="badge ${isHerb ? 'bg-success' : 'bg-danger'}">${isHerb ? 'Herbívoro' : 'Carnívoro'}</span>
+                            </div>
+                            <h5 class="mb-3">${dino.name}</h5>
+                            <div class="peso">${dino.weight.toLocaleString()} kg</div>
+                            <div class="dano small">${dino.damage} daño</div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        function applyFiltersAndSort() {
+            const currentDinos = getCurrentDinos();
+            let filtered = [...currentDinos];
+
+            if (currentFilter) filtered = filtered.filter(d => d.name.toLowerCase().includes(currentFilter.toLowerCase()));
+            filtered = filtered.filter(d => d.weight >= minWeight);
+            if (typeFilter !== 'all') filtered = filtered.filter(d => d.type === typeFilter);
+
+            switch(currentSort) {
+                case 'weight-desc': filtered.sort((a, b) => b.weight - a.weight); break;
+                case 'name-asc': filtered.sort((a, b) => a.name.localeCompare(b.name)); break;
+                case 'damage-desc': filtered.sort((a, b) => b.damage - a.damage); break;
+                case 'rank-asc': filtered.sort((a, b) => a.rank - b.rank); break;
+            }
+
+            renderDinos('herb-list', filtered.filter(d => d.type === 'herb'));
+            renderDinos('carn-list', filtered.filter(d => d.type === 'carn'));
+            updateSectionHeaders();
+        }
+
+        window.showBattle = function(dinoName) {
+            const currentDinos = getCurrentDinos();
+            const attacker = currentDinos.find(d => d.name === dinoName);
+            if (!attacker) return;
+
+            selectedAttacker = attacker;
+            document.getElementById('selectedDino').textContent = attacker.name;
+
+            const isHerb = attacker.type === "herb";
+            document.getElementById('selectedCard').innerHTML = `
+                <div class="text-center">
+                    <div class="rank-badge mx-auto mb-3">${attacker.rank}</div>
+                    <h3 class="mb-3">${attacker.name}</h3>
+                    <div class="peso fs-1 mb-2">${attacker.weight.toLocaleString()} kg</div>
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+                        <span class="badge ${isHerb ? 'bg-success' : 'bg-danger'} fs-6">${isHerb ? 'Herbívoro' : 'Carnívoro'}</span>
+                        <span class="dano">${attacker.damage} daño</span>
+                    </div>
+                </div>
+            `;
+
+            const victories = getVictories(attacker);
+            document.getElementById('winCount').textContent = victories.length;
+
+            const winsList = document.getElementById('winsList');
+            winsList.innerHTML = victories.length === 0 ? 
+                `<div class="col-12 text-center py-5 text-muted">Este es el dinosaurio más ligero de la arena.</div>` :
+                victories.map(def => {
+                    const isDefHerb = def.type === "herb";
+                    return `
+                        <div class="col">
+                            <div class="mini-card p-3 text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="rank-badge">${def.rank}</div>
+                                    <span class="badge ${isDefHerb ? 'bg-success' : 'bg-danger'} small">${isDefHerb ? 'H' : 'C'}</span>
+                                </div>
+                                <h6 class="mb-2">${def.name}</h6>
+                                <div class="peso">${def.weight.toLocaleString()} kg</div>
+                                <div class="dano small">${def.damage} daño</div>
+                            </div>
+                        </div>`;
+                }).join('');
+
+            const opponentSelect = document.getElementById('opponentSelect');
+            opponentSelect.innerHTML = `<option value="">Selecciona un oponente para comparar...</option>` +
+                allUniqueDinos.filter(name => name !== attacker.name)
+                    .map(name => `<option value="${name}">${name}</option>`).join('');
+
+            document.getElementById('vsResults').innerHTML = `
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-dinosaur fa-3x mb-3 opacity-50"></i><br>
+                    Selecciona un dinosaurio y presiona "¡LUCHAR!" para comparar en las 3 etapas
+                </div>`;
+
+            new bootstrap.Modal(document.getElementById('battleModal')).show();
+        };
+
+        window.performVS = function() {
+            if (!selectedAttacker) return;
+            const opponentName = document.getElementById('opponentSelect').value;
+            if (!opponentName) return alert("Por favor selecciona un oponente");
+
+            let html = '';
+
+            ['adult', 'sub', 'adolescent'].forEach(stage => {
+                const a = getDinoByNameAndStage(selectedAttacker.name, stage);
+                const b = getDinoByNameAndStage(opponentName, stage);
+                if (!a || !b) return;
+
+                const aWins = a.weight > b.weight;
+                const isTie = a.weight === b.weight;
+                const icon = isTie ? '⚖️' : (aWins ? '🏆' : '💀');
+
+                const maxWeight = Math.max(a.weight, b.weight);
+                const aPct = Math.round((a.weight / maxWeight) * 100);
+                const bPct = Math.round((b.weight / maxWeight) * 100);
+
+                const aColor = aWins ? 'bg-success' : 'bg-danger';
+                const bColor = aWins ? 'bg-danger' : 'bg-success';
+
+                html += `
+                <div class="col-lg-4">
+                    <div class="stage-vs ${aWins ? 'winner' : ''} position-relative">
+                        ${aWins ? `<div class="win-badge">GANADOR</div>` : ''}
+                        <div class="stage-name">${stageLabels[stage]}</div>
+                        
+                        <div class="vs-fight">
+                            <div class="dino-side">
+                                <h5>${a.name}</h5>
+                                <div class="peso">${a.weight.toLocaleString()} kg</div>
+                                <small class="text-muted">${a.damage} daño</small>
+                            </div>
+                            <div class="vs-center">${icon}</div>
+                            <div class="dino-side">
+                                <h5>${b.name}</h5>
+                                <div class="peso">${b.weight.toLocaleString()} kg</div>
+                                <small class="text-muted">${b.damage} daño</small>
+                            </div>
+                        </div>
+
+                        <!-- BARRA DE PROGRESO OPTIMIZADA -->
+                        <div class="progress-comparison">
+                            <div class="d-flex justify-content-between small text-white mb-2 px-1">
+                                <div><strong>${a.name}</strong> <span class="text-success">${aPct}%</span></div>
+                                <div><span class="text-danger">${bPct}%</span> <strong>${b.name}</strong></div>
+                            </div>
+                            
+                            <div class="progress">
+                                <div class="progress-bar ${aColor}" style="width: ${aPct}%">
+                                    ${a.weight.toLocaleString()} kg
+                                </div>
+                            </div>
+                            
+                            <div class="progress mt-3">
+                                <div class="progress-bar ${bColor}" style="width: ${bPct}%">
+                                    ${b.weight.toLocaleString()} kg
+                                </div>
+                            </div>
+
+                            ${!isTie 
+                                ? `<div class="difference text-center ${aWins ? 'text-success' : 'text-danger'}">
+                                    <strong>${Math.abs(a.weight - b.weight).toLocaleString()} kg</strong> de diferencia
+                                   </div>` 
+                                : `<div class="difference text-center text-warning">¡PESO EXACTAMENTE IGUAL!</div>`
+                            }
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('vsResults').innerHTML = html || 
+                `<div class="text-center py-5 text-warning">No se encontraron datos para la comparación.</div>`;
+        };
+
+        function resetFilters() {
+            currentFilter = ''; 
+            currentSort = 'weight-desc'; 
+            minWeight = 0; 
+            typeFilter = 'all'; 
+            currentAge = 'adult';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'weight-desc';
+            document.getElementById('minWeightSlider').value = 0;
+            document.getElementById('minWeightValue').textContent = '0 kg';
+            document.getElementById('typeFilter').value = 'all';
+            document.getElementById('ageFilter').value = 'adult';
+            applyFiltersAndSort();
+        }
+
+        function init() {
+            document.getElementById('searchInput').addEventListener('input', e => { currentFilter = e.target.value; applyFiltersAndSort(); });
+            document.getElementById('sortSelect').addEventListener('change', e => { currentSort = e.target.value; applyFiltersAndSort(); });
+            document.getElementById('minWeightSlider').addEventListener('input', e => {
+                minWeight = parseInt(e.target.value);
+                document.getElementById('minWeightValue').textContent = minWeight.toLocaleString() + ' kg';
+                applyFiltersAndSort();
+            });
+            document.getElementById('typeFilter').addEventListener('change', e => { typeFilter = e.target.value; applyFiltersAndSort(); });
+            document.getElementById('ageFilter').addEventListener('change', e => { currentAge = e.target.value; applyFiltersAndSort(); });
+
+            applyFiltersAndSort();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
